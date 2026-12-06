@@ -345,4 +345,50 @@ describe('Klero Trading & Order Matching Engine', () => {
     const remainingBtc = sellFree.nextState!.holdings.find((h) => h.tokenId === 'bitcoin')!;
     expect(remainingBtc.quantity).toBeCloseTo(0.08, 6);
   });
+
+  it('sweeps sub-$1 residual dust cleanly when closing MAX during a slight upward price tick', () => {
+    const state = makeBaseState(); // 0.1 BTC
+    // User clicked MAX at $60,000 ($6,000.00), then spot ticked up to $60,004.90 (+$0.49 difference)
+    const res = executeFill(state, {
+      tokenId: 'bitcoin',
+      symbol: 'BTC',
+      name: 'Bitcoin',
+      side: 'sell',
+      orderType: 'market',
+      amountUsd: 6000,
+      executionPriceUsd: 60004.9,
+      fxRateAtExecution: 25800,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.nextState!.holdings).toHaveLength(0);
+  });
+
+  it('allows full liquidation of a sub-$10 dust holding without trapping the user', () => {
+    const dustState: TradingAccountState = {
+      cashUsd: 5000,
+      holdings: [
+        {
+          tokenId: 'ethereum',
+          symbol: 'ETH',
+          name: 'Ethereum',
+          quantity: 0.00025, // worth $0.50 at $2,000
+          avgBuyPriceUsd: 2000,
+        },
+      ],
+      openOrders: [],
+      transactions: [],
+    };
+    const res = executeFill(dustState, {
+      tokenId: 'ethereum',
+      symbol: 'ETH',
+      name: 'Ethereum',
+      side: 'sell',
+      orderType: 'market',
+      amountUsd: 0.5,
+      executionPriceUsd: 2000,
+      fxRateAtExecution: 25800,
+    });
+    expect(res.ok).toBe(true);
+    expect(res.nextState!.holdings).toHaveLength(0);
+  });
 });

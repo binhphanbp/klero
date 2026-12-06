@@ -59,7 +59,7 @@ flowchart LR
 - **Styling & Animation**: Tailwind CSS v4 (`@theme inline`), `DM Sans`, Motion (`motion/react`), Embla Carousel, Lucide React
 - **Data Visualization**: Recharts 3 (Interactive Price Curves, Dual DCA Equity Curves & Portfolio Allocation Donut)
 - **Validation & Security**: React Hook Form, Zod v4, sliding-window IP rate limiter, `next/og` dynamic image cards
-- **Testing & CI**: **Vitest 5 (44 Unit & API Route Integration Tests)** + GitHub Actions CI
+- **Testing & CI**: **Vitest 5 (50 Unit & API Route Integration Tests)** + GitHub Actions CI
 - **Phase 2 Roadmap**: Neon Postgres + Drizzle ORM + Better Auth (cloud persistence, server-verified Weekly Trading Arena leaderboard & Telegram Bot price alerts)
 
 ---

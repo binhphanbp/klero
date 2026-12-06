@@ -250,5 +250,54 @@ describe('API Route Handlers', () => {
     );
     expect(vndCardRes.status).toBe(200);
     expect(vndCardRes.headers.get('content-type')).toContain('image/png');
+
+    const bareCardRes = await getPerformanceCard(
+      new Request('http://localhost/api/portfolio/card')
+    );
+    expect(bareCardRes.status).toBe(200);
+    expect(bareCardRes.headers.get('content-type')).toContain('image/png');
+  });
+
+  it('returns clean HTTP 400 for malformed JSON bodies on all POST APIs', async () => {
+    const badContact = await postContact(
+      new Request('http://localhost/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.91' },
+        body: '{malformed json',
+      })
+    );
+    expect(badContact.status).toBe(400);
+
+    const badNewsletter = await postNewsletter(
+      new Request('http://localhost/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.92' },
+        body: 'not-json',
+      })
+    );
+    expect(badNewsletter.status).toBe(400);
+
+    const badCoach = await postRiskCoach(
+      new Request('http://localhost/api/risk-coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.93' },
+        body: '{broken',
+      })
+    );
+    expect(badCoach.status).toBe(400);
+  });
+
+  it('rejects malicious or path-traversal token IDs cleanly with HTTP 404', async () => {
+    const chartRes = await getTokenChart(
+      new Request('http://localhost/api/market/..%2Fetc/chart?days=7'),
+      { params: Promise.resolve({ id: '../etc/passwd' }) }
+    );
+    expect(chartRes.status).toBe(404);
+
+    const historyRes = await getTokenHistory(
+      new Request('http://localhost/api/market/%3Cscript%3E/history?days=90'),
+      { params: Promise.resolve({ id: '<script>alert(1)</script>' }) }
+    );
+    expect(historyRes.status).toBe(404);
   });
 });

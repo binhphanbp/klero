@@ -11,6 +11,7 @@ import {
   Star,
   TrendingDown,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import type { TokenCategory, TokenItem } from '@/data/tokens';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
@@ -265,13 +266,24 @@ export function TokensTable() {
         <div className="relative w-full lg:max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-ink-subtle" />
           <input
-            type="search"
+            type="text"
+            role="searchbox"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search token name or symbol..."
             aria-label="Search tokens"
-            className="h-[50px] w-full rounded-full border border-white/12 bg-surface pr-5 pl-13 text-[15px] text-white placeholder:text-ink-subtle outline-none transition-colors focus:border-brand sm:h-[52px]"
+            className="h-[50px] w-full rounded-full border border-white/12 bg-surface pr-11 pl-13 text-[15px] text-white placeholder:text-ink-subtle outline-none transition-colors focus:border-brand sm:h-[52px]"
           />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear token search"
+              className="absolute top-1/2 right-4 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
         </div>
 
         <div className="no-scrollbar -mx-1 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">

@@ -1282,7 +1282,7 @@ export function PortfolioDashboard() {
                         type="button"
                         onClick={() => {
                           cancelOrder(ord.id);
-                          setFeedback({
+                          setHeaderFeedback({
                             type: 'success',
                             message: `Cancelled ${ord.type.replace('_', ' ')} order for ${ord.symbol}.`,
                           });
@@ -1332,7 +1332,7 @@ export function PortfolioDashboard() {
                       : riskAnalytics.profitFactor.toFixed(2)
                     : '—'}
                 </p>
-                <p className="tabular-nums mt-1 text-xs text-ink-subtle">
+                <p className="tabular-nums mt-1 truncate text-xs text-ink-subtle">
                   Realized:{' '}
                   <strong
                     className={
@@ -1342,7 +1342,9 @@ export function PortfolioDashboard() {
                     }
                   >
                     {riskAnalytics.totalRealizedPnlUsd >= 0 ? '+' : ''}
-                    {formatPrice(riskAnalytics.totalRealizedPnlUsd)}
+                    {formatPrice(riskAnalytics.totalRealizedPnlUsd, {
+                      compact: currency === 'VND',
+                    })}
                   </strong>
                 </p>
               </div>
@@ -1354,9 +1356,10 @@ export function PortfolioDashboard() {
                 <p className="tabular-nums mt-2 text-2xl font-bold text-white">
                   {riskAnalytics.hhiIndex}
                 </p>
-                <p className="tabular-nums mt-1 text-xs text-ink-subtle">
-                  Top: {riskAnalytics.topAssetSymbol ?? 'Cash'} (
-                  {riskAnalytics.topAssetWeightPercent}%)
+                <p className="tabular-nums mt-1 truncate text-xs text-ink-subtle">
+                  {riskAnalytics.topAssetSymbol
+                    ? `Top: ${riskAnalytics.topAssetSymbol} (${riskAnalytics.topAssetWeightPercent}%)`
+                    : '100% Paper Cash'}
                 </p>
               </div>
 

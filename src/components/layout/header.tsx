@@ -110,6 +110,7 @@ export function Header() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        aria-current={active ? 'page' : undefined}
                         className={cn(
                           'group relative inline-flex items-center whitespace-nowrap px-2 py-2 text-[12px] font-medium uppercase tracking-[0.07em] transition-colors duration-300 xl:px-3 xl:text-[14px] xl:tracking-[0.1em]',
                           active
@@ -236,6 +237,7 @@ export function Header() {
                   <li key={item.href} className="w-full text-center">
                     <Link
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
                         'relative inline-block py-3 text-[22px] font-bold uppercase tracking-[0.08em] transition-colors',

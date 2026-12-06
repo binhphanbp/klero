@@ -283,7 +283,7 @@ export function computeRiskAnalytics(
   if (winRatePercent !== null) {
     if (winRatePercent >= 55) {
       score += 6;
-      strengths.push(
+      strengths.unshift(
         `Positive closed-trade discipline with ${winRatePercent}% Win Rate across ${closedSells.length} ${closedSells.length === 1 ? 'exit' : 'exits'}.`
       );
     } else if (closedSells.length >= 2) {
@@ -350,12 +350,22 @@ export function computeRiskAnalytics(
       grade,
       score: clampedScore,
       headline,
-      strengths: strengths.slice(0, 3),
+      strengths:
+        strengths.length > 0
+          ? strengths.slice(0, 3)
+          : [
+              'Paper-trading sandbox active—test entries and exits without risking real capital.',
+            ],
       risks:
         risks.length > 0
           ? risks.slice(0, 3)
           : ['No critical risk flags detected at current exposure levels.'],
-      actionPlan: actionPlan.slice(0, 3),
+      actionPlan:
+        actionPlan.length > 0
+          ? actionPlan.slice(0, 3)
+          : [
+              'Maintain periodic allocation rebalancing and trail Stop-Loss triggers as winning positions appreciate.',
+            ],
     },
   };
 }

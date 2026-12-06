@@ -141,14 +141,34 @@ export function executeFill(
   if (!Number.isFinite(executionPriceUsd) || executionPriceUsd <= 0) {
     return { ok: false, error: 'Invalid execution price.' };
   }
-  const minAmount = allowBelowMinimum ? 0.01 : 10;
-  if (!Number.isFinite(amountUsd) || amountUsd < minAmount) {
-    return { ok: false, error: 'Minimum simulated order is $10.' };
-  }
 
   const remainingOrders = ignoreReservedForOrderId
     ? state.openOrders.filter((o) => o.id !== ignoreReservedForOrderId)
     : state.openOrders;
+
+  const existingSellHolding =
+    side === 'sell'
+      ? state.holdings.find((h) => h.tokenId === tokenId)
+      : undefined;
+  const sellReservedQty =
+    side === 'sell' ? getReservedQuantity(remainingOrders, tokenId) : 0;
+  const sellAvailableQty = Math.max(
+    0,
+    (existingSellHolding?.quantity ?? 0) - sellReservedQty
+  );
+  const sellAvailableUsd = sellAvailableQty * executionPriceUsd;
+
+  // Allow full liquidation of sub-$10 dust positions so users are never trapped with unsellable dust
+  const isFullDustLiquidation =
+    side === 'sell' &&
+    sellAvailableUsd > 0 &&
+    sellAvailableUsd < 10 &&
+    amountUsd >= sellAvailableUsd - 0.05;
+
+  const minAmount = allowBelowMinimum || isFullDustLiquidation ? 0.01 : 10;
+  if (!Number.isFinite(amountUsd) || amountUsd < minAmount) {
+    return { ok: false, error: 'Minimum simulated order is $10.' };
+  }
 
   const calc = calculateTradeSummary({
     side,
@@ -220,10 +240,10 @@ export function executeFill(
   }
 
   // Sell path
-  const existingHolding = state.holdings.find((h) => h.tokenId === tokenId);
-  const reservedQty = getReservedQuantity(remainingOrders, tokenId);
-  const availableQty = Math.max(0, (existingHolding?.quantity ?? 0) - reservedQty);
-  const availableUsd = availableQty * executionPriceUsd;
+  const existingHolding = existingSellHolding;
+  const reservedQty = sellReservedQty;
+  const availableQty = sellAvailableQty;
+  const availableUsd = sellAvailableUsd;
 
   if (!existingHolding || amountUsd > availableUsd + 0.05) {
     return {
@@ -239,7 +259,17 @@ export function executeFill(
     typeof exactSellQuantity === 'number' && exactSellQuantity > 0
       ? exactSellQuantity
       : calc.quantity;
-  const soldQty = Math.min(availableQty, requestedQty);
+
+  // Dust sweep: when closing >= 99.2% of unreserved balance or leaving < $1 residual dust (e.g. MAX during live tick), sweep full availableQty cleanly
+  const residualUsd = Math.max(0, availableQty - requestedQty) * executionPriceUsd;
+  const shouldSweepDust =
+    typeof exactSellQuantity !== 'number' &&
+    availableQty > 0 &&
+    (requestedQty >= availableQty * 0.992 || residualUsd < 1.0);
+
+  const soldQty = shouldSweepDust
+    ? availableQty
+    : Math.min(availableQty, requestedQty);
   const actualGrossUsd = Number((soldQty * executionPriceUsd).toFixed(2));
   const actualFeeUsd = Number((actualGrossUsd * 0.001).toFixed(2));
   const actualNetUsd = Math.max(0, Number((actualGrossUsd - actualFeeUsd).toFixed(2)));
